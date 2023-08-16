@@ -1,0 +1,4 @@
+include ':launcher', ':unityLibrary'
+include 'unityLibrary:FirebaseCrashlytics.androidlib'
+include 'unityLibrary:IronSource.plugin'
+include 'unityLibrary:FirebaseApp.androidlib'

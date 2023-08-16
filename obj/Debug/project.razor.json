@@ -1,0 +1,20 @@
+{
+  "SerializedFilePath": "e:\\GameProject\\Cut&Rope2\\obj\\Debug\\project.razor.json",
+  "FilePath": "e:\\GameProject\\Cut&Rope2\\Obi.Editor.csproj",
+  "Configuration": {
+    "ConfigurationName": "UnsupportedRazor",
+    "LanguageVersion": "1.0",
+    "Extensions": [
+      {
+        "ExtensionName": "UnsupportedRazorExtension"
+      }
+    ]
+  },
+  "ProjectWorkspaceState": {
+    "TagHelpers": [],
+    "CSharpLanguageVersion": 900
+  },
+  "RootNamespace": null,
+  "Documents": [],
+  "SerializationFormat": "0.3"
+}

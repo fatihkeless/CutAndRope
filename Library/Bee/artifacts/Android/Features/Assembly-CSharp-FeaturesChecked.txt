@@ -1,0 +1,7 @@
+UnityEngine.Networking
+UnityEngine.Network
+UnityEngine.Networking.UnityWebRequest
+UnityEngine.Handheld::Vibrate
+UnityEngine.Application::get_internetReachability
+UnityEngine.Input::GetTouch
+UnityEngine.Input::get_touchCount

@@ -1,0 +1,2 @@
+com/MyCompany/MyOtherHalf/BuildConfig.java
+ com.MyCompany.MyOtherHalf.BuildConfig

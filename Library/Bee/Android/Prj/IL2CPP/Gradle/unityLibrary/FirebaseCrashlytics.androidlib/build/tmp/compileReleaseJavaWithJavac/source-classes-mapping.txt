@@ -1,0 +1,2 @@
+com/google/firebase/crashlytics/unity/BuildConfig.java
+ com.google.firebase.crashlytics.unity.BuildConfig
