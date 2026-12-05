@@ -1,72 +1,103 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
-public enum GameStage {  Play,Pause,Win,Lose}
+public enum GameStage { Play, Pause, Win, Lose }
 
+// Runs before other scripts so Instance is ready when balls register in OnEnable.
+[DefaultExecutionOrder(-100)]
 public class GameManager : MonoBehaviour
 {
-    public static GameStage gameStage;
-    public Counter newCounter;
-    public float time;
-    public float timer;
+    public static GameManager Instance { get; private set; }
+    public static GameStage CurrentStage { get; private set; } = GameStage.Play;
 
-    public GameObject[] ball;
-    public int ballCount;
-    public List<GameObject> ballList = new List<GameObject>();
+    /// <summary>Fired once per stage change (Play, Pause, Win, Lose).</summary>
+    public static event Action<GameStage> OnStageChanged;
 
-    // Start is called before the first frame update
-    void Start()
+    [FormerlySerializedAs("newCounter")]
+    [SerializeField] private Counter counter;
+
+    [Tooltip("Seconds after the first ball reaches the cup before the level is resolved.")]
+    [FormerlySerializedAs("time")]
+    [SerializeField] private float timeout = 7f;
+
+    [Tooltip("Used instead of 'timeout' once enough balls exist to fill the cup.")]
+    [SerializeField] private float timeoutWhenAllSpawned = 7f;
+
+    private readonly HashSet<GameObject> balls = new HashSet<GameObject>();
+    private float timer;
+    private bool allBallsSpawned;
+
+    public int BallCount => balls.Count;
+
+#if UNITY_EDITOR
+    // Keeps statics clean when "Enter Play Mode Options" (no domain reload) is enabled.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
     {
-        gameStage = GameStage.Play;
-        timer = 0;
+        OnStageChanged = null;
+        CurrentStage = GameStage.Play;
+        Instance = null;
+    }
+#endif
+
+    private void Awake()
+    {
+        Instance = this;
+        CurrentStage = GameStage.Play; // set directly, no event: this is a fresh level
+        Time.timeScale = 1f;
+        timer = 0f;
+        allBallsSpawned = false;
+
+        if (counter == null)
+            Debug.LogError("GameManager: Counter reference is missing.", this);
     }
 
-
-
-    public int ballSayi()
+    private void OnDestroy()
     {
-        return ballList.Count;
+        if (Instance == this) Instance = null;
     }
 
+    public void RegisterBall(GameObject ball) => balls.Add(ball);
 
-    // Update is called once per frame
-    void Update()
+    public void UnregisterBall(GameObject ball) => balls.Remove(ball);
+
+    public void Pause()
     {
-        ballCount =ballSayi();
+        if (CurrentStage != GameStage.Play) return;
+        Time.timeScale = 0f;
+        SetStage(GameStage.Pause);
+    }
 
-        ball = GameObject.FindGameObjectsWithTag("Ball");
+    public void Resume()
+    {
+        if (CurrentStage != GameStage.Pause) return;
+        Time.timeScale = 1f;
+        SetStage(GameStage.Play);
+    }
 
-        if (newCounter.firsCountTrigger)
-        {
-            ballCount = ballSayi();
+    private void Update()
+    {
+        // Win/Lose is decided once. After that (or while paused) nothing runs.
+        if (CurrentStage != GameStage.Play) return;
+        if (counter == null || !counter.HasFirstBall) return;
 
-            if (newCounter.maxCounnt <= ballSayi() + 1)
-            {
-                time = 7;
-            }
-        }
+        if (!allBallsSpawned && BallCount >= counter.MaxCount)
+            allBallsSpawned = true;
 
-        if (newCounter.firsCountTrigger)
-        {
-            timer += Time.deltaTime;
-            if(timer >= time)
-            {
-                if (newCounter.maxCounnt <= newCounter.Count)
-                {
-                    gameStage = GameStage.Win;
-                    Debug.Log(gameStage);
-                }
-                else
-                {
-                    gameStage = GameStage.Lose;
-                    Debug.Log(gameStage);
-                }
-            }
-            
+        timer += Time.deltaTime;
 
+        float limit = allBallsSpawned ? timeoutWhenAllSpawned : timeout;
+        if (timer < limit) return;
 
-        }
+        SetStage(counter.Count >= counter.MaxCount ? GameStage.Win : GameStage.Lose);
+    }
 
+    private void SetStage(GameStage stage)
+    {
+        if (CurrentStage == stage) return;
+        CurrentStage = stage;
+        OnStageChanged?.Invoke(stage);
     }
 }
